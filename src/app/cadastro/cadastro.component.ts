@@ -11,6 +11,10 @@ import { ClienteService } from '../cliente.service';
 import { ActivatedRoute, Router } from '@angular/router';
 import { NgxMaskDirective, provideNgxMask } from 'ngx-mask'
 import { MatSnackBar } from '@angular/material/snack-bar'
+import { BrasilapiService } from '../brasilapi.service'
+import { Estado, Municipio } from '../brasilapi.models'
+import { MatSelectChange, MatSelectModule } from '@angular/material/select'
+import { CommonModule } from "@angular/common";
 
 @Component({
   selector: 'app-cadastro',
@@ -22,7 +26,9 @@ import { MatSnackBar } from '@angular/material/snack-bar'
     MatInputModule,
     MatIconModule,
     MatButtonModule,
-    NgxMaskDirective
+    NgxMaskDirective,
+    MatSelectModule,
+    CommonModule
 ], providers: [
   provideNgxMask()
 ],
@@ -32,9 +38,14 @@ import { MatSnackBar } from '@angular/material/snack-bar'
 export class CadastroComponent {
   cliente: Cliente = Cliente.newCliente();
   atualizando: boolean = false;
-  snack: MatSnackBar = inject(MatSnackBar)
+  snack: MatSnackBar = inject(MatSnackBar);
+
+  estadosDoBrasil: Estado[] = [];
+  municipiosDeCadaEstado: Municipio[] = [];
+
 
   constructor(private service: ClienteService,
+    private brasilApiService: BrasilapiService,
     private route: ActivatedRoute,
     private routerUpdate: Router
   ) {
@@ -54,6 +65,25 @@ export class CadastroComponent {
           this.cliente = this.service.buscarClientePorId(id) || Cliente.newCliente();
         }        
       }
+    })
+
+    this.carregarUFs();
+  }
+
+  carregarUFs() {
+
+    this.brasilApiService.listarUFs().subscribe({
+      next: listaDeEstados => this.estadosDoBrasil = listaDeEstados,
+      error: erro => console.log('ocorreu um erro: ', erro)
+    })
+  }
+
+  carregarMunicipios(event: MatSelectChange) {
+    const ufSelecionada = event.value;
+
+    this.brasilApiService.listarMunicipio(ufSelecionada).subscribe({
+      next: listaDeMunicipiosPorUF => this.municipiosDeCadaEstado = listaDeMunicipiosPorUF,
+      error: erro => console.log('ocorreu um erro ', erro)
     })
   }
 
