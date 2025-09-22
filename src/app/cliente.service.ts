@@ -45,6 +45,15 @@ export class ClienteService {
     })
   }
 
+  deletar(cliente: Cliente) {
+    const storage = this.obterLocalStorageDoBrowser();
+
+    const listaAtualizada = storage.filter(c => c.id !== cliente.id);
+
+    localStorage.setItem(ClienteService.REPO_CLIENTES,
+        JSON.stringify(listaAtualizada));
+  }
+
   private obterLocalStorageDoBrowser() : Cliente[] {
     const repositorio_de_clientes = localStorage.getItem(
       ClienteService.REPO_CLIENTES);

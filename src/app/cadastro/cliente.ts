@@ -6,6 +6,7 @@ export class Cliente {
     cpf?: string;
     email?: string;
     data_de_nascimento?: string;
+    estaDeletando?: boolean = false;
 
     static newCliente() {
         const cliente = new Cliente();

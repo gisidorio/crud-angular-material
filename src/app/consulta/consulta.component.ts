@@ -33,6 +33,7 @@ export class ConsultaComponent {
     nomeParaFiltrar: string = '';
     listaClientes : Cliente[] = [];
     colunasTable : string[] = ["id", "nome", "cpf", "dataNascimento", "email", "acoes"];
+    estaDeletando: boolean = false;
 
     constructor(private service: ClienteService,
       private router: Router
@@ -53,5 +54,15 @@ export class ConsultaComponent {
 
     prepararEdicao(id: string) {
       this.router.navigate(['/cadastro'], { queryParams: { "id": id } } )
+    }
+
+    prepararParaDeletar(cliente: Cliente) {
+      cliente.estaDeletando = true;
+    }
+
+    deletar(cliente: Cliente) {
+      this.service.deletar(cliente);
+      this.listaClientes = this.service.listarClientes('');
+      this.estaDeletando = false;
     }
 }
