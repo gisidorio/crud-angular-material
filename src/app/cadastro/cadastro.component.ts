@@ -1,4 +1,4 @@
-import { Component, OnInit } from '@angular/core';
+import { Component, OnInit, inject } from '@angular/core';
 import { FlexLayoutModule } from '@angular/flex-layout'
 import { MatCardModule } from '@angular/material/card'
 import { FormsModule } from '@angular/forms'
@@ -10,7 +10,7 @@ import { Cliente } from './cliente';
 import { ClienteService } from '../cliente.service';
 import { ActivatedRoute, Router } from '@angular/router';
 import { NgxMaskDirective, provideNgxMask } from 'ngx-mask'
-
+import { MatSnackBar } from '@angular/material/snack-bar'
 
 @Component({
   selector: 'app-cadastro',
@@ -32,6 +32,7 @@ import { NgxMaskDirective, provideNgxMask } from 'ngx-mask'
 export class CadastroComponent {
   cliente: Cliente = Cliente.newCliente();
   atualizando: boolean = false;
+  snack: MatSnackBar = inject(MatSnackBar)
 
   constructor(private service: ClienteService,
     private route: ActivatedRoute,
@@ -60,9 +61,15 @@ export class CadastroComponent {
     if (!this.atualizando) {
       this.service.salvar(this.cliente);
       this.cliente = Cliente.newCliente();
+      this.exibirMensagemDeExclusaoSnackBar("Salvo com sucesso!");
     } else {
       this.service.atualizar(this.cliente);
       this.routerUpdate.navigate(['/consulta']);
+      this.exibirMensagemDeExclusaoSnackBar("Atualizado com sucesso!");
     }
+  }
+
+  exibirMensagemDeExclusaoSnackBar(mensagem: string) {
+    this.snack.open(mensagem, "OK");
   }
 }
